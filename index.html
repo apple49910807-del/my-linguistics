@@ -249,7 +249,7 @@ function render() {
 }
 
 function showMode() {
-  const m = ["home", "vocab", "ted"].includes(state.mode) ? state.mode : "home";
+  const m = state.mode === "vocab" ? "vocab" : "home";  // TED・スピーチは別ページ(ted.html)
   $("homeView").hidden = m !== "home";
   $("vocabView").hidden = m !== "vocab";
   $("tedView").hidden = m !== "ted";
@@ -258,7 +258,10 @@ function showMode() {
   window.scrollTo(0, 0);
 }
 function setMode(m) { state.mode = m; save(); showMode(); if (m === "vocab") build(false); }
-for (const b of document.querySelectorAll("[data-mode]")) b.addEventListener("click", () => setMode(b.dataset.mode));
+for (const b of document.querySelectorAll("[data-mode]")) b.addEventListener("click", () => {
+  if (b.dataset.mode === "ted") { location.href = "ted.html"; return; }
+  setMode(b.dataset.mode);
+});
 $("home").addEventListener("click", () => setMode("home"));
 document.querySelector("h1").addEventListener("click", () => setMode("home"));
 

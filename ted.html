@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="耳と音">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f4ef">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>TED・スピーチ</title>
+<style>
+:root{--bg:#f6f4ef;--fg:#1c1c1a;--sub:#8a877f;--faint:#b9b5ab;--acc:#b4532f;--line:#e2ded4;--ctl:rgba(246,244,239,.86);--btn:#1c1c1a;--btnfg:#f6f4ef;--hl:rgba(180,83,47,.11)}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ecebe6;--sub:#8c8a84;--faint:#4b4a46;--acc:#e08a63;--line:#2b2a28;--ctl:rgba(20,20,19,.86);--btn:#ecebe6;--btnfg:#141413;--hl:rgba(224,138,99,.17)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"SF Pro Text","Hiragino Sans",sans-serif;padding-bottom:48px}
+body[data-view=player]{padding-bottom:320px}
+header{padding:calc(28px + env(safe-area-inset-top)) 28px 8px;max-width:680px;margin:0 auto}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:600}
+h1{font-family:"Iowan Old Style","Hiragino Mincho ProN",Georgia,serif;font-size:26px;line-height:1.3;font-weight:600;margin:10px 0 0;letter-spacing:-.01em}
+.hint{margin:12px 0 0;font-size:12px;color:var(--sub);line-height:1.6}
+main{padding:14px 28px 0;max-width:680px;margin:0 auto}
+.s{position:relative;margin:4px -14px;padding:14px 14px 14px 32px;border-radius:12px;cursor:pointer;transition:opacity .25s,background .25s}
+.s::before{content:"";position:absolute;left:14px;top:18px;bottom:18px;width:2px;border-radius:2px;background:var(--acc);opacity:0;transform:scaleY(.6);transition:opacity .25s,transform .25s}
+.s.on{background:var(--hl)}
+.s.on::before{opacity:1;transform:scaleY(1)}
+.s .en{font-family:"Iowan Old Style","Hiragino Mincho ProN",Georgia,serif;font-size:21px;line-height:1.7;letter-spacing:.003em}
+.s .ja{font-size:14px;line-height:1.75;color:var(--sub);margin-top:6px;display:none}
+body.ja .s .ja,.s.showja .ja{display:block}
+body.started .s:not(.on){opacity:.45}
+body.read .s,body.read.started .s:not(.on){opacity:1}
+body.read .s.on{background:none}
+body.read .s.on::before{opacity:0}
+.ctl{position:fixed;left:0;right:0;bottom:0;background:var(--ctl);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line);padding:12px 24px calc(14px + env(safe-area-inset-bottom))}
+.ctl>*{max-width:680px;margin-left:auto;margin-right:auto}
+.bar{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:24px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--fg);margin-top:-5px}
+input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--fg)}
+.main-row{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:2px}
+button{font:inherit;color:var(--fg);background:none;border:0;cursor:pointer}
+.ic{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.ic svg{width:22px;height:22px;fill:currentColor}
+.ic:active{opacity:.5}
+.play{width:60px;height:60px;border-radius:50%;background:var(--btn);color:var(--btnfg);display:grid;place-items:center}
+.play svg{width:24px;height:24px;fill:currentColor}
+.play .pa{display:none}body.playing .play .pl{display:none}body.playing .play .pa{display:block}
+.opts{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.pill{font-size:12px;letter-spacing:.02em;padding:0 14px;height:32px;border:1px solid var(--line);border-radius:16px;color:var(--sub);white-space:nowrap;transition:all .2s}
+.pill.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.recp{display:none;align-items:center;justify-content:center;gap:10px;margin:2px auto 10px}
+body.rec .recp{display:flex}
+.recp .lab{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;min-width:38px;text-align:center}
+.pill:disabled{opacity:.35}
+.pill.recing{background:var(--acc);border-color:var(--acc);color:#fff}
+.pill.pri{border-color:var(--fg);color:var(--fg)}
+.take{display:none;margin:0 auto 10px}
+body.rec .take.has{display:block}
+.take audio{width:100%;height:36px}
+.take .cap{font-size:11px;color:var(--sub);margin:0 0 4px 2px}
+
+.home{display:none;font-size:13px;color:var(--sub);text-decoration:none;margin:0 0 14px;line-height:28px}
+body[data-view=list] .home{display:inline-block}
+.back{display:none;font-size:13px;color:var(--sub);padding:0;margin:0 0 14px;height:28px}
+body[data-view=parts] .back,body[data-view=player] .back{display:inline-block}
+.hint{display:none}
+body[data-view=player] .hint{display:block}
+#list{display:none}
+body[data-view=list] #list,body[data-view=parts] #list{display:block}
+#main{display:none}
+body[data-view=player] #main{display:block}
+.ctl{display:none}
+body[data-view=player] .ctl{display:block}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:first-child{border-top:1px solid var(--line)}
+.row:active{opacity:.55}
+.row .t{font-family:"Iowan Old Style","Hiragino Mincho ProN",Georgia,serif;font-size:19px;line-height:1.4}
+.row .m{font-size:12px;color:var(--sub);margin-top:3px}
+.row .c{color:var(--faint);font-size:20px}
+.row .tag{font-size:11px;color:var(--acc);border:1px solid var(--acc);border-radius:10px;padding:1px 8px;margin-left:8px;white-space:nowrap;vertical-align:middle}
+.empty{padding:40px 4px;color:var(--sub);font-size:14px}
+.partnav{display:none;align-items:center;gap:8px;margin-top:12px}
+body[data-view=player] .partnav.on{display:flex}
+.partnav .lab{font-size:12px;color:var(--sub);margin-right:4px}
+</style>
+</head>
+<body data-view="list">
+<header><a class="home" href="./">‹ My Linguistics</a><header><button class="back" id="back">‹ 戻る</button><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><p class="hint">文をタップすると、その文から再生します。</p>
+ <div class="partnav" id="partnav"><span class="lab" id="partLab"></span><button class="pill" id="partPrev">‹ 前のPart</button><button class="pill" id="partNext">次のPart ›</button></div></header>
+<div id="msg" style="display:none;margin:12px 28px;padding:10px 12px;border-radius:8px;background:#f3d9d3;color:#6b2a18;font-size:13px"></div>
+<main id="list"></main>
+<main id="main"></main>
+<div class="ctl">
+ <div class="bar"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="再生位置"><span id="dur">0:00</span></div>
+ <div class="recp"><button class="pill pri" id="bRec">● 録音</button><span class="lab" id="recLab">0:00</span><button class="pill" id="bShare" disabled>共有・保存</button></div>
+ <div class="take" id="take"><p class="cap">あなたの録音（最新の1回分）</p><audio id="mine" controls playsinline></audio></div>
+ <div class="main-row">
+  <button class="ic" id="prev" aria-label="前の文"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+  <button class="play" id="play" aria-label="再生・一時停止"><svg class="pl" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+  <button class="ic" id="next" aria-label="次の文"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l10.5 7L4 19z"/></svg></button>
+ </div>
+ <div class="opts">
+  <button class="pill" id="spd">等倍</button>
+  <button class="pill" id="rep">リピート</button>
+  <button class="pill" id="jaT">和訳</button>
+  <button class="pill" id="readT">音読</button>
+  <button class="pill" id="recT">録音</button>
+ </div>
+</div>
+<audio id="au" preload="auto" playsinline></audio>
+<script>
+const LIB={"meta": {"eyebrow": "My Linguistics", "title": "TED・スピーチ"}, "items": [{"id": "TS01", "title": "Fundamental Paradox of Civilization"}, {"id": "TS02", "title": "Accepting Who You Are and Finding Your Own Way of Living"}, {"id": "TS03", "title": "Moving Forward with Uncertainty"}, {"id": "TS04", "title": "Life Does Not Have to Follow a Linear Path"}]};
+let S=[];                      // いま開いている教材の文
+const au=document.getElementById("au");
+const $=id=>document.getElementById(id);
+function msg(x,ok){let e=document.getElementById("msg");e.textContent=x;e.style.display=x?"block":"none";e.style.background=ok?"#e3ead9":"#f3d9d3";e.style.color=ok?"#2d3d1f":"#6b2a18"}
+const main=$("main");let els=[];
+const T=(i,k)=>S[i].t.normal[k];
+const SPEEDS=[{rate:1,label:"等倍"},{rate:1.2,label:"1.2倍"}];
+let spdI=0;
+function setRate(r){au.defaultPlaybackRate=r;au.playbackRate=r;au.preservesPitch=true;au.webkitPreservesPitch=true}
+// ===== 教材の読み込み（暗号化版は、別ファイルを読んで復号／確認用は、data/ から）=====
+const cache={};
+async function loadData(id){
+  if(cache[id])return cache[id];
+  let d;
+  if(window.__PRKEY){
+    const r=await fetch("m_"+id+".bin");
+    if(!r.ok)throw new Error("m_"+id+".bin が見つかりません（"+r.status+"）");
+    const buf=new Uint8Array(await r.arrayBuffer());
+    const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.slice(0,12)},window.__PRKEY,buf.slice(12));
+    const n=new DataView(pt).getUint32(0);
+    const head=JSON.parse(new TextDecoder().decode(new Uint8Array(pt,4,n)));
+    d={sentences:head.sentences,url:URL.createObjectURL(new Blob([pt.slice(4+n)],{type:head.mime}))};
+  }else{
+    const r=await fetch("ted_"+id+".json");
+    if(!r.ok)throw new Error("ted_"+id+".json が見つかりません（"+r.status+"）");
+    const j=await r.json();
+    d={sentences:j.sentences,url:"ted_"+j.audio};
+  }
+  cache[id]=d;return d;
+}
+function idxAt(t){
+  if(!S.length)return 0;
+  let r=0;for(let i=0;i<S.length;i++){if(t>=T(i,"start")-0.05)r=i}return r;
+}
+let cur=-1,repeat=false,recording=false;
+function playFrom(i){if(recording)return;au.currentTime=T(i,"start");const p=au.play();if(p&&p.catch)p.catch(e=>msg("再生できません: "+e.name))}
+function show(i){
+  if(i===cur)return;
+  if(cur>=0)els[cur].classList.remove("on");
+  els[i].classList.add("on");cur=i;
+  const r=els[i].getBoundingClientRect(),h=innerHeight-ctlH();
+  if(!document.body.classList.contains("read")&&(r.top<90||r.bottom>h))els[i].scrollIntoView({block:"center",behavior:"smooth"});
+}
+function ctlH(){return document.querySelector(".ctl").offsetHeight+16}
+function fmt(x){x=Math.floor(x||0);return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")}
+function tick(){
+  if(!S.length){requestAnimationFrame(tick);return}
+  const t=au.currentTime;
+  if(!au.paused||true){
+    let i=idxAt(t);
+    if(repeat&&cur>=0&&!au.paused){
+      // 現在の文の終わり(次の文の直前)に来たら、その文の頭へ戻す
+      if(t>=T(cur,"end")+0.15||(i!==cur&&t>T(cur,"end"))){au.currentTime=T(cur,"start");i=cur}
+    }
+    show(i);
+    if(!$("seek").matches(":active")){$("seek").value=au.duration?t/au.duration*1000:0}
+    $("cur").textContent=fmt(t);
+  }
+  requestAnimationFrame(tick);
+}
+au.onerror=()=>{if(au.getAttribute("src"))msg("音声を読み込めませんでした(コード "+(au.error&&au.error.code)+")。")};
+$("play").onclick=()=>{if(recording)return;if(au.paused){const p=au.play();if(p&&p.catch)p.catch(e=>msg("再生できません: "+e.name+" / "+e.message))}else au.pause()};
+au.onplay=()=>{document.body.classList.add("playing","started")};
+au.onpause=()=>document.body.classList.remove("playing");
+au.onended=()=>document.body.classList.remove("playing");
+$("prev").onclick=()=>{const t=au.currentTime;const i=idxAt(t);playFrom(t-T(i,"start")>1.2?i:Math.max(0,i-1))};
+$("next").onclick=()=>playFrom(Math.min(S.length-1,idxAt(au.currentTime)+1));
+$("seek").oninput=e=>{au.currentTime=e.target.value/1000*au.duration};
+$("rep").onclick=()=>{repeat=!repeat;$("rep").classList.toggle("on",repeat)};
+$("readT").onclick=()=>{document.body.classList.toggle("read");$("readT").classList.toggle("on")};
+$("jaT").onclick=()=>{document.body.classList.toggle("ja");$("jaT").classList.toggle("on")};
+$("spd").onclick=()=>{
+  spdI=(spdI+1)%SPEEDS.length;const s=SPEEDS[spdI];
+  setRate(s.rate);
+  $("spd").textContent=s.label;
+  $("spd").classList.toggle("on",spdI!==0);
+};
+$("spd").textContent="等倍";
+
+// ===== 録音（全体を1回）=====
+let recMode=false,prevRead=false,recorder=null,recStream=null,recChunks=[],recTimer=0,takeBlob=null,takeUrl=null,takeExt="m4a";
+function recMime(){if(!window.MediaRecorder)return "";for(const m of ["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg"]){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}return ""}
+function recUi(){
+  $("bRec").textContent=recording?"■ 停止":"● 録音";
+  $("bRec").classList.toggle("recing",recording);
+  $("bShare").disabled=!takeBlob||recording;
+}
+async function startRec(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+    msg("この環境では録音できません。録音は、https:// または http://localhost で開いたページでのみ使えます（ファイルを直接開いた場合は使えません）。");return}
+  au.pause();$("mine").pause();msg("");
+  try{recStream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){msg("マイクを使えません（"+e.name+"）。ブラウザのマイクの許可を確認してください。");return}
+  const mt=recMime();
+  try{recorder=mt?new MediaRecorder(recStream,{mimeType:mt}):new MediaRecorder(recStream)}
+  catch(e){msg("録音を開始できません（"+e.name+"）");recStream.getTracks().forEach(t=>t.stop());return}
+  recChunks=[];
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+  recorder.onstop=()=>{
+    recStream.getTracks().forEach(t=>t.stop());
+    clearInterval(recTimer);recording=false;
+    const type=recorder.mimeType||mt||"audio/mp4";
+    takeBlob=new Blob(recChunks,{type});
+    takeExt=/mp4/.test(type)?"m4a":/webm/.test(type)?"webm":/ogg/.test(type)?"ogg":"m4a";
+    if(takeUrl)URL.revokeObjectURL(takeUrl);
+    takeUrl=URL.createObjectURL(takeBlob);
+    $("mine").src=takeUrl;$("take").classList.add("has");recUi();
+  };
+  recording=true;recorder.start();
+  const t0=Date.now();$("recLab").textContent="0:00";
+  recTimer=setInterval(()=>{$("recLab").textContent=fmt((Date.now()-t0)/1000)},250);
+  recUi();
+}
+function stopRec(){if(recording&&recorder&&recorder.state==="recording")recorder.stop()}
+$("bRec").onclick=()=>{recording?stopRec():startRec()};
+function saveFile(file){
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{a.remove()},1000);
+  msg("保存しました（ダウンロードフォルダなど）: "+file.name+"（"+Math.round(file.size/1024)+"KB）",true);
+}
+$("bShare").onclick=async()=>{
+  if(!takeBlob){msg("録音がありません。先に録音してください。");return}
+  const d=new Date(),p=n=>String(n).padStart(2,"0");
+  const name="recording_"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+"."+takeExt;
+  const file=new File([takeBlob],name,{type:takeBlob.type});
+  let canShare=false;
+  try{canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
+  if(canShare){
+    try{await navigator.share({files:[file],title:"音読の録音"});msg("共有しました: "+name,true);return}
+    catch(e){
+      if(e&&e.name==="AbortError"){msg("共有をキャンセルしました。");return}
+      // 共有に失敗したら、ファイル保存に切り替える
+    }
+  }
+  saveFile(file);
+};
+$("recT").onclick=()=>{
+  recMode=!recMode;document.body.classList.toggle("rec",recMode);$("recT").classList.toggle("on",recMode);
+  if(recMode){
+    prevRead=document.body.classList.contains("read");
+    document.body.classList.add("read");$("readT").classList.add("on");$("readT").disabled=true;
+    au.pause();
+  }else{
+    stopRec();$("mine").pause();
+    $("readT").disabled=false;
+    if(!prevRead){document.body.classList.remove("read");$("readT").classList.remove("on")}
+  }
+};
+
+// ===== 画面（一覧 → Part一覧 → 再生）=====
+let curItem=null,curPart=-1;
+function setView(v){document.body.dataset.view=v}
+function resetPlayer(){
+  au.pause();stopRec&&stopRec();$("mine").pause();
+  document.body.classList.remove("playing","started");
+  cur=-1;els=[];S=[];main.innerHTML="";
+  takeBlob=null;if(takeUrl){URL.revokeObjectURL(takeUrl);takeUrl=null}
+  $("mine").removeAttribute("src");$("take").classList.remove("has");recUi();
+}
+function showList(){
+  resetPlayer();msg("");curItem=null;
+  setView("list");$("eyebrow").textContent=LIB.meta.eyebrow||"";$("title").textContent=LIB.meta.title||"";$("partnav").classList.remove("on");
+  const box=$("list");box.innerHTML="";
+  if(!LIB.items.length){box.innerHTML='<div class="empty">まだ教材がありません。</div>';return}
+  LIB.items.forEach((it,i)=>{
+    const d=document.createElement("div");d.className="row";
+    const m=it.parts?("全 "+it.parts.length+" Part"):(it.note||"");
+    d.innerHTML='<div><div class="t"></div><div class="m"></div></div><div class="c">›</div>';
+    d.querySelector(".t").textContent=it.title;
+    d.querySelector(".m").textContent=m;
+    d.onclick=()=>nav(it.parts?{v:"parts",i}:{v:"player",i,p:-1});
+    box.appendChild(d);
+  });
+  window.scrollTo(0,0);
+}
+function showParts(i){
+  resetPlayer();msg("");const it=LIB.items[i];curItem=it;
+  setView("parts");$("eyebrow").textContent=LIB.meta.eyebrow||"";$("title").textContent=it.title;$("partnav").classList.remove("on");
+  const box=$("list");box.innerHTML="";
+  it.parts.forEach((p,k)=>{
+    const d=document.createElement("div");d.className="row";
+    d.innerHTML='<div><div class="t"></div><div class="m"></div></div><div class="c">›</div>';
+    d.querySelector(".t").textContent=p.label;d.querySelector(".m").textContent=p.note||"";
+    d.onclick=()=>nav({v:"player",i,p:k});
+    box.appendChild(d);
+  });
+  window.scrollTo(0,0);
+}
+async function openMaterial(i,p){
+  resetPlayer();msg("");
+  const it=LIB.items[i];curItem=it;curPart=p;
+  const id=p>=0?it.parts[p].id:it.id;
+  setView("player");$("eyebrow").textContent=LIB.meta.eyebrow||"";
+  $("title").textContent=p>=0?(it.title+" · "+it.parts[p].label):it.title;
+  const pn=$("partnav");
+  if(p>=0){pn.classList.add("on");$("partLab").textContent=it.parts[p].label+" / "+it.parts.length;$("partPrev").disabled=p===0;$("partNext").disabled=p===it.parts.length-1}
+  else pn.classList.remove("on");
+  main.innerHTML='<div class="empty">読み込み中…</div>';window.scrollTo(0,0);
+  let d;
+  try{d=await loadData(id)}catch(e){main.innerHTML="";msg("教材を読み込めませんでした: "+e.message);return}
+  if(curItem!==it||curPart!==p||document.body.dataset.view!=="player")return;   // 読み込み中に、別の画面へ移った
+  main.innerHTML="";S=d.sentences;els=[];cur=-1;
+  S.forEach((s,k)=>{
+    const e=document.createElement("div");e.className="s";
+    e.innerHTML='<div class="en"></div><div class="ja"></div>';
+    e.children[0].textContent=s.en;e.children[1].textContent=s.ja||"";
+    e.onclick=()=>playFrom(k);
+    e.ondblclick=()=>{e.classList.toggle("showja")};
+    main.appendChild(e);els.push(e);
+  });
+  au.src=d.url;setRate(SPEEDS[spdI].rate);
+  au.onloadedmetadata=()=>{setRate(SPEEDS[spdI].rate);$("dur").textContent=fmt(au.duration)};
+  au.load();
+}
+function render(s){
+  s=s||{v:"list"};
+  if(s.v==="parts"&&LIB.items[s.i])showParts(s.i);
+  else if(s.v==="player"&&LIB.items[s.i])openMaterial(s.i,s.p);
+  else showList();
+}
+function nav(s,push=true){if(push)history.pushState(s,"");render(s)}
+window.addEventListener("popstate",e=>render(e.state));
+$("back").onclick=()=>history.back();
+$("partPrev").onclick=()=>{const s=history.state;nav({v:"player",i:s.i,p:s.p-1},false);history.replaceState({v:"player",i:s.i,p:s.p-1},"")};
+$("partNext").onclick=()=>{const s=history.state;nav({v:"player",i:s.i,p:s.p+1},false);history.replaceState({v:"player",i:s.i,p:s.p+1},"")};
+history.replaceState({v:"list"},"");
+showList();
+tick();
+</script>
+</body>
+</html>

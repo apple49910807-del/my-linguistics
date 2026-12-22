@@ -7,14 +7,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="耳と音">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f6f4ef">
+<meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>TED・スピーチ</title>
 <style>
-:root{--bg:#f6f4ef;--fg:#1c1c1a;--sub:#8a877f;--faint:#b9b5ab;--acc:#b4532f;--line:#e2ded4;--ctl:rgba(246,244,239,.86);--btn:#1c1c1a;--btnfg:#f6f4ef;--hl:rgba(180,83,47,.11)}
-@media(prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ecebe6;--sub:#8c8a84;--faint:#4b4a46;--acc:#e08a63;--line:#2b2a28;--ctl:rgba(20,20,19,.86);--btn:#ecebe6;--btnfg:#141413;--hl:rgba(224,138,99,.17)}}
-:root[data-theme=light]{--bg:#f6f4ef;--fg:#1c1c1a;--sub:#8a877f;--faint:#b9b5ab;--acc:#b4532f;--line:#e2ded4;--ctl:rgba(246,244,239,.86);--btn:#1c1c1a;--btnfg:#f6f4ef;--hl:rgba(180,83,47,.11);color-scheme:light}
-:root[data-theme=dark]{--bg:#141413;--fg:#ecebe6;--sub:#8c8a84;--faint:#4b4a46;--acc:#e08a63;--line:#2b2a28;--ctl:rgba(20,20,19,.86);--btn:#ecebe6;--btnfg:#141413;--hl:rgba(224,138,99,.17);color-scheme:dark}
+:root{--bg:#0a0a0a;--fg:#efe9da;--sub:#a39b86;--faint:#4a4536;--acc:#d4ba7c;--line:#2e2a20;--ctl:rgba(10,10,10,.88);--btn:#d4ba7c;--btnfg:#0a0a0a;--hl:rgba(212,186,124,.14);color-scheme:dark}
+:root[data-theme=light]{--bg:#f6f2e8;--fg:#1d1a12;--sub:#6f6755;--faint:#b9b09a;--acc:#8a6d2a;--line:#ddd5c0;--ctl:rgba(246,242,232,.88);--btn:#8a6d2a;--btnfg:#fff;--hl:rgba(138,109,42,.14);color-scheme:light}
+:root[data-theme=dark]{--bg:#0a0a0a;--fg:#efe9da;--sub:#a39b86;--faint:#4a4536;--acc:#d4ba7c;--line:#2e2a20;--ctl:rgba(10,10,10,.88);--btn:#d4ba7c;--btnfg:#0a0a0a;--hl:rgba(212,186,124,.14);color-scheme:dark}
 #thm{position:absolute;right:16px;top:calc(28px + env(safe-area-inset-top));font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:14px;padding:0 12px;height:28px;z-index:5}
 header{position:relative}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -60,7 +59,7 @@ button{font:inherit;color:var(--fg);background:none;border:0;cursor:pointer}
 body.rec .recp{display:flex}
 .recp .lab{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;min-width:38px;text-align:center}
 .pill:disabled{opacity:.35}
-.pill.recing{background:var(--acc);border-color:var(--acc);color:#fff}
+.pill.recing{background:var(--acc);border-color:var(--acc);color:var(--btnfg)}
 .pill.pri{border-color:var(--fg);color:var(--fg)}
 .take{display:none;margin:0 auto 10px}
 body.rec .take.has{display:block}
@@ -351,8 +350,8 @@ tick();
 (function(){
   const KEY="phrasebook-v1",root=document.documentElement,mq=matchMedia("(prefers-color-scheme: dark)"),btn=document.getElementById("thm");
   const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
-  const isDark=()=>{const t=load().theme;return t?t!=="light":mq.matches};
-  function apply(){const d=isDark();root.dataset.theme=d?"dark":"light";btn.textContent=d?"Light mode":"Dark mode";document.querySelector('meta[name=theme-color]').content=d?"#141413":"#f6f4ef"}
+  const isDark=()=>load().theme!=="light";
+  function apply(){const d=isDark();root.dataset.theme=d?"dark":"light";btn.textContent=d?"Light mode":"Dark mode";document.querySelector('meta[name=theme-color]').content=d?"#000000":"#f6f2e8"}
   btn.onclick=()=>{const s=load();s.theme=isDark()?"light":"dark";try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}apply()};
   apply();
 })();

@@ -38,6 +38,11 @@
   .bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; }
   .bar i { display:block; height:100%; background:var(--accent); }
   .card { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:18px 16px; margin-top:12px; min-height:200px; display:flex; flex-direction:column; justify-content:center; text-align:center; }
+  .card { cursor:pointer; user-select:none; -webkit-user-select:none; }
+  .card.flipin { animation:flipin .22s ease-out; }
+  .card.flipout { transform:rotateY(90deg); transition:transform .15s ease-in; }
+  @keyframes flipin { from { transform:rotateY(-90deg); } to { transform:rotateY(0); } }
+  .taphint { color:var(--sub); font-size:12px; text-align:center; margin-top:14px; }
   .prompt { font-size:24px; font-weight:700; overflow-wrap:anywhere; }
   .answer { margin-top:18px; border-top:1px solid var(--line); padding-top:16px; }
   .answer .main { font-size:22px; font-weight:700; color:var(--accent); overflow-wrap:anywhere; }
@@ -96,7 +101,7 @@ let state = { marks: {}, cat: "単語", dir: "ja", mode: "home" };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
-let view = "card", deck = [], pos = 0, open = false, query = "";
+let view = "card", deck = [], pos = 0, open = false, query = "", flipAnim = false;
 const $ = id => document.getElementById(id);
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -182,7 +187,13 @@ function renderCard(stage) {
     return;
   }
   const d = deck[pos], ja = state.dir === "ja";
-  const card = el("div", "card");
+  const card = el("div", "card" + (flipAnim ? " flipin" : ""));
+  flipAnim = false;
+  card.addEventListener("click", ev => {
+    if (ev.target.closest("button")) return;
+    card.classList.add("flipout");
+    setTimeout(() => { open = !open; flipAnim = true; render(); }, 150);
+  });
   card.append(Object.assign(el("div", "memo", `No.${d.no}`), { style: "text-align:center;margin:0 0 8px" }));
   card.append(el("div", "prompt", ja ? d.ja : d.en));
   if (!ja) card.append(Object.assign(btn("say", "▶ 聞く", () => speak(d, "w")), { style: "align-self:center" }));
@@ -202,7 +213,7 @@ function renderCard(stage) {
   stage.append(card);
   const a = el("div", "actions");
   if (open) a.append(btn("ng", "まだ", () => mark("ng")), btn("ok", "覚えた", () => mark("ok")));
-  else a.append(btn("primary", "答えを見る", () => { open = true; render(); }));
+  else a.append(el("div", "taphint", "カードをタップして、答えを見る"));
   stage.append(a);
 }
 

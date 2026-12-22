@@ -13,6 +13,10 @@
 <style>
 :root{--bg:#f6f4ef;--fg:#1c1c1a;--sub:#8a877f;--faint:#b9b5ab;--acc:#b4532f;--line:#e2ded4;--ctl:rgba(246,244,239,.86);--btn:#1c1c1a;--btnfg:#f6f4ef;--hl:rgba(180,83,47,.11)}
 @media(prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ecebe6;--sub:#8c8a84;--faint:#4b4a46;--acc:#e08a63;--line:#2b2a28;--ctl:rgba(20,20,19,.86);--btn:#ecebe6;--btnfg:#141413;--hl:rgba(224,138,99,.17)}}
+:root[data-theme=light]{--bg:#f6f4ef;--fg:#1c1c1a;--sub:#8a877f;--faint:#b9b5ab;--acc:#b4532f;--line:#e2ded4;--ctl:rgba(246,244,239,.86);--btn:#1c1c1a;--btnfg:#f6f4ef;--hl:rgba(180,83,47,.11);color-scheme:light}
+:root[data-theme=dark]{--bg:#141413;--fg:#ecebe6;--sub:#8c8a84;--faint:#4b4a46;--acc:#e08a63;--line:#2b2a28;--ctl:rgba(20,20,19,.86);--btn:#ecebe6;--btnfg:#141413;--hl:rgba(224,138,99,.17);color-scheme:dark}
+#thm{position:absolute;right:16px;top:calc(28px + env(safe-area-inset-top));font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:14px;padding:0 12px;height:28px;z-index:5}
+header{position:relative}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"SF Pro Text","Hiragino Sans",sans-serif;padding-bottom:48px}
@@ -89,7 +93,7 @@ body[data-view=player] .partnav.on{display:flex}
 </style>
 </head>
 <body data-view="list">
-<header><a class="home" href="./">‹ My Linguistics</a><header><button class="back" id="back">‹ 戻る</button><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><p class="hint">文をタップすると、その文から再生します。</p>
+<header><button type="button" id="thm"></button><a class="home" href="./">‹ My Linguistics</a><header><button class="back" id="back">‹ 戻る</button><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><p class="hint">文をタップすると、その文から再生します。</p>
  <div class="partnav" id="partnav"><span class="lab" id="partLab"></span><button class="pill" id="partPrev">‹ 前のPart</button><button class="pill" id="partNext">次のPart ›</button></div></header>
 <div id="msg" style="display:none;margin:12px 28px;padding:10px 12px;border-radius:8px;background:#f3d9d3;color:#6b2a18;font-size:13px"></div>
 <main id="list"></main>
@@ -342,6 +346,16 @@ $("partNext").onclick=()=>{const s=history.state;nav({v:"player",i:s.i,p:s.p+1},
 history.replaceState({v:"list"},"");
 showList();
 tick();
+
+// ライト/ダークの切り替え(My Linguistics 本体と同じ保存場所を使う。未設定のときは端末の設定に従う)
+(function(){
+  const KEY="phrasebook-v1",root=document.documentElement,mq=matchMedia("(prefers-color-scheme: dark)"),btn=document.getElementById("thm");
+  const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
+  const isDark=()=>{const t=load().theme;return t?t!=="light":mq.matches};
+  function apply(){const d=isDark();root.dataset.theme=d?"dark":"light";btn.textContent=d?"Light mode":"Dark mode";document.querySelector('meta[name=theme-color]').content=d?"#141413":"#f6f4ef"}
+  btn.onclick=()=>{const s=load();s.theme=isDark()?"light":"dark";try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}apply()};
+  apply();
+})();
 </script>
 </body>
 </html>
